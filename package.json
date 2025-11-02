@@ -2,7 +2,7 @@
   "name": "turtlet",
   "type": "module",
   "version": "0.8.4",
-  "packageManager": "pnpm@10.17.1",
+  "packageManager": "pnpm@10.20.0",
   "description": "Smart savings, one slow step at a time",
   "license": "MIT",
   "scripts": {
