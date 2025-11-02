@@ -288,5 +288,13 @@
     "showOnlyActive": "Afficher uniquement les catégories actives",
     "categoriesTree": "Arbre des catégories",
     "editConfirm": "Vous allez modifier cette catégorie :"
+  },
+  "bulkImport": {
+    "progress": "Importation {current} / {total}",
+    "discard": "Ignorer",
+    "discarded": "Entrée courante ignorée",
+    "currencyWarning": "Les montants CSV sont supposés être en EUR. Vérifiez la devise avant d'importer.",
+    "addAll": "Tout ajouter",
+    "noEntries": "Aucune entrée à importer"
   }
 }

@@ -67,6 +67,19 @@ const {t} = useI18n();
         </template>
       </VanCell>
     </VanCellGroup>
+
+    <!-- Group 4: Data Manipulation -->
+    <VanCellGroup
+      inset
+      :title="t('morePage.groupDataManipulationTitle')"
+      class="mb-4"
+    >
+      <VanCell :title="t('menus.bulkImport')" to="/bulk-import" is-link>
+        <template #icon>
+          <div class="i-carbon:FishMultiple mt-4 mr-5"></div>
+        </template>
+      </VanCell>
+    </VanCellGroup>
   </div>
 </template>
 
