@@ -25,7 +25,8 @@
     "recurringExpenses": "Spese Ricorrenti",
     "editRecurringExpense": "Modifica Spesa Ricorrente",
     "more": "Altro",
-    "financialCharts": "Grafici Finanziari"
+    "financialCharts": "Grafici Finanziari",
+    "bulkImport": "Importazione in blocco"
   },
   "morePage": {
     "groupTransactionsTitle": "Transazioni e Pianificazione",
@@ -163,7 +164,8 @@
     "categoriesCacheClearError": "Errore durante la pulizia della cache delle categorie",
     "environmentMode": "🚀 Ambiente",
     "autoUpdateMessage": "Aggiornamento automatico: l'app verrà aggiornata alla nuova versione.",
-    "buildDate": "Data pubblicazione"
+    "buildDate": "Data pubblicazione",
+    "comfirmTitle": "Conferma uscita?"
   },
   "transaction": {
     "expense": "Spesa",
@@ -290,11 +292,19 @@
     "editConfirm": "Stai per modificare questa categoria:"
   },
   "bulkImport": {
+    "title": "Importazione in blocco",
+    "selectCsv": "Seleziona file CSV",
+    "reading": "Lettura CSV...",
+    "fileLoaded": "File elaborato correttamente",
     "progress": "Importazione {current} / {total}",
+    "invalidCSV": "CSV non valido",
+    "missingColumns": "Colonne richieste mancanti",
+    "entriesToImport": "Spese da importare",
     "discard": "Scarta",
     "discarded": "Voce corrente scartata",
     "currencyWarning": "Gli importi nel CSV sono considerati in EUR. Verifica la valuta prima di importare.",
     "addAll": "Aggiungi tutto",
-    "noEntries": "Nessuna voce da importare"
+    "noEntries": "Nessuna voce da importare",
+    "discardedRows": "Righe scartate"
   }
 }

@@ -25,7 +25,8 @@
     "recurringExpenses": "Gastos Recurrentes",
     "editRecurringExpense": "Editar Gasto Recurrente",
     "more": "Más",
-    "financialCharts": "Gráficos Financieros"
+    "financialCharts": "Gráficos Financieros",
+    "bulkImport": "Importación masiva"
   },
   "morePage": {
     "groupTransactionsTitle": "Transacciones y Planificación",
@@ -121,7 +122,8 @@
     "success": "Inicio de sesión exitoso",
     "error": "Error al iniciar sesión",
     "newUserCreated": "¡Bienvenido! Su cuenta ha sido creada.",
-    "welcome": "Bienvenido"
+    "welcome": "Bienvenido",
+    "email": "Email"
   },
   "forgot-password": {
     "email": "Correo",
@@ -290,11 +292,19 @@
     "editConfirm": "Va a editar esta categoría:"
   },
   "bulkImport": {
+    "title": "Importación masiva",
+    "selectCsv": "Seleccionar archivo CSV",
+    "reading": "Leyendo CSV...",
+    "fileLoaded": "Archivo procesado correctamente",
     "progress": "Importando {current} / {total}",
+    "invalidCSV": "CSV inválido",
+    "missingColumns": "Columnas requeridas faltantes",
+    "entriesToImport": "Entradas para importar",
     "discard": "Descartar",
     "discarded": "Entrada actual descartada",
     "currencyWarning": "Los importes del CSV se asumen en EUR. Verifica la moneda antes de importar.",
     "addAll": "Agregar todo",
-    "noEntries": "No hay entradas para importar"
+    "noEntries": "No hay entradas para importar",
+    "discardedRows": "Filas descartadas"
   }
 }

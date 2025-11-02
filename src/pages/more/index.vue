@@ -28,6 +28,12 @@ const {t} = useI18n();
           <div class="i-carbon:Renew mt-4 mr-5"></div>
         </template>
       </VanCell>
+
+      <VanCell :title="t('menus.bulkImport')" to="/bulk-import" is-link>
+        <template #icon>
+          <div class="i-carbon:FishMultiple mt-4 mr-5"></div>
+        </template>
+      </VanCell>
     </VanCellGroup>
 
     <VanCellGroup inset :title="t('morePage.groupAnalyticsTitle')" class="mb-4">
@@ -64,19 +70,6 @@ const {t} = useI18n();
       <VanCell :title="t('menus.settings')" to="/settings" is-link>
         <template #icon>
           <div class="i-carbon:Tools mt-4 mr-5"></div>
-        </template>
-      </VanCell>
-    </VanCellGroup>
-
-    <!-- Group 4: Data Manipulation -->
-    <VanCellGroup
-      inset
-      :title="t('morePage.groupDataManipulationTitle')"
-      class="mb-4"
-    >
-      <VanCell :title="t('menus.bulkImport')" to="/bulk-import" is-link>
-        <template #icon>
-          <div class="i-carbon:FishMultiple mt-4 mr-5"></div>
         </template>
       </VanCell>
     </VanCellGroup>

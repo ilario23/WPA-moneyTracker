@@ -102,7 +102,7 @@
       :price="transaction.amount"
       :desc="transaction.description || ''"
       currency="€"
-      class="transaction-card shadow-[0_2px_4px_rgba(0,0,0,0.06),_0_8px_16px_rgba(0,0,0,0.08)]"
+      class="shadow-[0_2px_4px_rgba(0,0,0,0.06),_0_8px_16px_rgba(0,0,0,0.08)]"
       @click="clickedTransaction(transaction)"
     >
       <template #title>
