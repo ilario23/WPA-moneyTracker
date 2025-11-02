@@ -4,41 +4,29 @@
     <div class="i-carbon:calendar hidden" />
     <div class="i-carbon:tag hidden" />
     <div class="i-carbon:checkbox-checked hidden" />
-
-    <!-- 💵 Finanze / Denaro / Entrate / Uscite -->
     <div class="i-carbon:finance hidden" />
     <div class="i-carbon:money hidden" />
     <div class="i-carbon:increase-level hidden" />
     <div class="i-carbon:receipt hidden" />
     <div class="i-carbon:wallet hidden" />
-
-    <!-- 🏠 Casa / Costruzioni / Energia / Ambiente -->
     <div class="i-carbon:home hidden" />
     <div class="i-carbon:building hidden" />
     <div class="i-carbon:plug hidden" />
     <div class="i-carbon:lightning hidden" />
     <div class="i-carbon:humidity hidden" />
-
-    <!-- 🎁 Regali / Preferiti / Sorrisi -->
     <div class="i-carbon:gift hidden" />
     <div class="i-carbon:favorite hidden" />
-
-    <!-- 🧾 Documenti / Studio / Licenze -->
     <div class="i-carbon:certificate hidden" />
     <div class="i-carbon:notebook hidden" />
     <div class="i-carbon:license-draft hidden" />
     <div class="i-carbon:education hidden" />
     <div class="i-carbon:pen hidden" />
-
-    <!-- 🏥 Salute / Farmaci / Cura personale -->
     <div class="i-carbon:hospital hidden" />
     <div class="i-carbon:medication hidden" />
     <div class="i-carbon:pills hidden" />
     <div class="i-carbon:stethoscope hidden" />
     <div class="i-carbon:cognitive hidden" />
     <div class="i-carbon:FingerprintRecognition hidden" />
-
-    <!-- 🍔 Cibo / Bevande / Ristorazione -->
     <div class="i-carbon:restaurant hidden" />
     <div class="i-carbon:cafe hidden" />
     <div class="i-carbon:shopping-cart hidden" />
@@ -50,8 +38,6 @@
     <div class="i-carbon:NoodleBowl hidden" />
     <div class="i-carbon:bar hidden" />
     <div class="i-carbon:PiggyBank hidden" />
-
-    <!-- 🚗 Trasporti / Veicoli / Mobilità -->
     <div class="i-carbon:car hidden" />
     <div class="i-carbon:car-front hidden" />
     <div class="i-carbon:scooter hidden" />
@@ -65,8 +51,6 @@
     <div class="i-carbon:plane hidden" />
     <div class="i-carbon:plane-private hidden" />
     <div class="i-carbon:tank hidden" />
-
-    <!-- 🌍 Natura / Viaggi / Luoghi -->
     <div class="i-carbon:mountain hidden" />
     <div class="i-carbon:tree hidden" />
     <div class="i-carbon:map hidden" />
@@ -74,33 +58,23 @@
     <div class="i-carbon:palm-tree hidden" />
     <div class="i-carbon:hotel hidden" />
     <div class="i-carbon:monster hidden" />
-
-    <!-- 🎮 Divertimento / Intrattenimento / Musica / Giochi -->
     <div class="i-carbon:music hidden" />
     <div class="i-carbon:game-console hidden" />
     <div class="i-carbon:apps hidden" />
     <div class="i-carbon:tool-kit hidden" />
-
-    <!-- 🧠 Tecnologia / Informatica / Utente -->
     <div class="i-carbon:laptop hidden" />
     <div class="i-carbon:mobile hidden" />
     <div class="i-carbon:tablet hidden" />
     <div class="i-carbon:WatsonxData hidden" />
     <div class="i-carbon:user hidden" />
     <div class="i-carbon:settings hidden" />
-
-    <!-- 🏆 Sport / Attività fisica -->
     <div class="i-carbon:basketball hidden" />
     <div class="i-carbon:soccer hidden" />
     <div class="i-carbon:tennis hidden" />
     <div class="i-carbon:swim hidden" />
     <div class="i-carbon:trophy hidden" />
-
-    <!-- ⏰ Tempo / Allarmi / Sicurezza -->
     <div class="i-carbon:alarm hidden" />
     <div class="i-carbon:password hidden" />
-
-    <!-- 📁 Altro / Varie -->
     <div class="i-carbon:folder hidden" />
     <div class="i-carbon:bee hidden" />
     <div class="i-carbon:rocket hidden" />
@@ -122,6 +96,16 @@
     >
       <div class="m-x-a w-7xl">
         <div class="mb-32 mt-20">
+          <div v-if="isBulkImport && bulkInitialTotal" class="text-right mb-8">
+            <small style="color: var(--van-text-color-2)">
+              {{
+                t('bulkImport.progress', {
+                  current: bulkCurrent,
+                  total: bulkInitialTotal,
+                })
+              }}
+            </small>
+          </div>
           <van-card
             :title="t('transaction.preview')"
             :desc="transactionData.description"
@@ -178,13 +162,23 @@
             inputmode="decimal"
             :placeholder="t('transaction.amount')"
             @blur="onAmountBlur"
-            @focus="onAmountFocus"
             ref="amountField"
             @input="(e) => onAmountInput(e.target.value)"
             :label-align="showCalculator && calcTrace ? 'top' : 'left'"
           >
             <template #label v-if="showCalculator && calcTrace">
               <div class="calc-trace">{{ calcTrace }}</div>
+            </template>
+            <!-- Toggle button on the right to open/close calculator -->
+            <template #button>
+              <div
+                class="calc-toggle-icon"
+                role="button"
+                aria-label="Calculator"
+                @click="toggleCalculator"
+              >
+                <div class="i-carbon:Calculator" />
+              </div>
             </template>
           </van-field>
         </div>
@@ -368,13 +362,30 @@
         >
           {{ t('common.cancelButton') }}
         </van-button>
+
+        <!-- Discard button shown only in bulk import mode -->
+        <van-button
+          v-if="isBulkImport"
+          type="danger"
+          round
+          style="width: 120px"
+          @click="discardCurrentBulkEntry"
+        >
+          {{ t('bulkImport.discard') }}
+        </van-button>
+
         <van-button
           :loading="loading"
           type="primary"
           native-type="submit"
           round
           :style="{
-            width: transactionId || recurringExpenseIdToEdit ? '120px' : '100%',
+            width:
+              transactionId || recurringExpenseIdToEdit
+                ? '120px'
+                : isBulkImport
+                ? '120px'
+                : '100%',
           }"
         >
           {{ submitButtonText }}
@@ -391,10 +402,10 @@ import {
   onBeforeMount,
   onMounted,
   computed,
-  watch,
   nextTick,
   onBeforeUnmount,
-} from 'vue'; // Added computed and watch
+  watch,
+} from 'vue';
 import {showNotify} from 'vant';
 import {EMPTY_TRANSACTION} from '@/utils/transaction';
 import {useUserStore} from '@/stores/modules/user';
@@ -450,14 +461,115 @@ recurringExpenseIdToEdit.value = route.query.recurringExpenseId as
   | string
   | null; // For editing recurring expenses
 
-// onBeforeMount, chiama getCategories per ottenere i dati delle categorie
+// --- Bulk Import Iterativa ---
+function loadBulkImportEntry() {
+  return bulkEntries.value && bulkEntries.value.length > 0
+    ? bulkEntries.value[0]
+    : null;
+}
+
+function popBulkImportEntry() {
+  if (!bulkEntries.value || bulkEntries.value.length === 0) return;
+  bulkEntries.value.shift();
+  if (bulkEntries.value.length > 0) {
+    sessionStorage.setItem(
+      'bulkImportEntries',
+      JSON.stringify(bulkEntries.value)
+    );
+  } else {
+    sessionStorage.removeItem('bulkImportEntries');
+  }
+}
+
+function applyEntryToForm(entry: any) {
+  if (!entry) return;
+  amountInput.value = entry.amountToImport;
+  transactionData.amount = parseFloat(entry.amountToImport);
+  transactionData.description = entry.description || '';
+  // reset category selection so user must pick category for each import
+  fieldCategoryValue.value = '';
+  cascaderValue.value = '';
+  previewIcon.value = '';
+  if (entry.startedDate) {
+    const dateParts = entry.startedDate.split('-');
+    if (dateParts.length === 3) {
+      currentDate.value = [
+        dateParts[0],
+        dateParts[1].padStart(2, '0'),
+        dateParts[2].padStart(2, '0'),
+      ];
+      dateLabel.value = currentDate.value.join('/');
+      transactionData.timestamp = new Date(entry.startedDate).toISOString();
+    }
+  }
+}
+
+const isBulkImport = computed(() => route.query.bulkImport === '1');
+
+// current index (1-based) of the bulk import; returns 0 when not in bulk mode
+const bulkCurrent = computed(() => {
+  if (!bulkInitialTotal.value) return 0;
+  if (bulkEntries.value.length === 0) return bulkInitialTotal.value;
+  return bulkInitialTotal.value - bulkEntries.value.length + 1;
+});
+
+// Reactive copy of bulk import entries (mirrors sessionStorage)
+const bulkEntries = ref<any[]>([]);
+// Track the initial total count so we can show progress (e.g. 2/10)
+const bulkInitialTotal = ref<number>(0);
+
+function loadBulkEntriesFromSession() {
+  const entriesRaw = sessionStorage.getItem('bulkImportEntries');
+  if (!entriesRaw) {
+    bulkEntries.value = [];
+    bulkInitialTotal.value = 0;
+    return;
+  }
+  try {
+    const parsed = JSON.parse(entriesRaw);
+    bulkEntries.value = Array.isArray(parsed) ? parsed : [];
+    bulkInitialTotal.value = Array.isArray(parsed) ? parsed.length : 0;
+  } catch (e) {
+    bulkEntries.value = [];
+    bulkInitialTotal.value = 0;
+  }
+}
+
+// (bulk import watch moved lower to run after reactive vars are initialized)
+
 onBeforeMount(async () => {
+  // load bulk entries into reactive ref so we can operate on them
+  loadBulkEntriesFromSession();
   // Ottieni tutte le categorie
   const allCategories = await UserCategories.getUserCategories(userId);
   parentlessCategories.value = allCategories.filter(
     (category) =>
       category.parentCategoryId === '' || category.parentCategoryId === null
   );
+
+  // Se siamo in modalità bulk import, precompila i campi con la prima entry
+  if (isBulkImport.value) {
+    const entry = loadBulkImportEntry();
+    if (entry) {
+      // Precompila amount, description, data
+      amountInput.value = entry.amountToImport;
+      transactionData.amount = parseFloat(entry.amountToImport);
+      transactionData.description = entry.description;
+      // Data: Started Date (formato YYYY-MM-DD o simile)
+      if (entry.startedDate) {
+        const dateParts = entry.startedDate.split('-');
+        if (dateParts.length === 3) {
+          currentDate.value = [
+            dateParts[0],
+            dateParts[1].padStart(2, '0'),
+            dateParts[2].padStart(2, '0'),
+          ];
+          dateLabel.value = currentDate.value.join('/');
+          transactionData.timestamp = new Date(entry.startedDate).toISOString();
+        }
+      }
+    }
+  }
 
   if (recurringExpenseIdToEdit.value) {
     isEditModeRecurring.value = true;
@@ -574,6 +686,39 @@ const transactionData = reactive({...EMPTY_TRANSACTION});
 
 const amountInput = ref(transactionData.amount?.toString() || '');
 
+// label for the selected date (e.g. DD/MM/YYYY)
+const dateLabel = ref<string>(currentDate.value.join('/'));
+
+// Watch per aggiornare i dati del form quando cambia la entry corrente in bulk import
+watch(
+  bulkEntries,
+  () => {
+    if (isBulkImport.value) {
+      const entry = loadBulkImportEntry();
+      if (entry) {
+        amountInput.value = entry.amountToImport;
+        transactionData.amount = parseFloat(entry.amountToImport);
+        transactionData.description = entry.description;
+        if (entry.startedDate) {
+          const dateParts = entry.startedDate.split('-');
+          if (dateParts.length === 3) {
+            currentDate.value = [
+              dateParts[0],
+              dateParts[1].padStart(2, '0'),
+              dateParts[2].padStart(2, '0'),
+            ];
+            dateLabel.value = currentDate.value.join('/');
+            transactionData.timestamp = new Date(
+              entry.startedDate
+            ).toISOString();
+          }
+        }
+      }
+    }
+  },
+  {immediate: true}
+);
+
 function normalizeAmount() {
   // Se l'input è vuoto, imposta a 0
   if (!amountInput.value) {
@@ -608,7 +753,6 @@ function normalizeAmount() {
   transactionData.amount = parsed;
 }
 
-const dateLabel = ref<string>(currentDate.value.join('/'));
 const dark = ref<boolean>(isDark.value);
 
 // --- Computed properties for conditional UI ---
@@ -831,9 +975,22 @@ async function saveTransaction() {
       ),
     });
 
-    // Reimposta il form e torna alla pagina precedente
-    resetFields();
-    router.back();
+    // Se siamo in bulk import, dopo il salvataggio passa alla prossima entry
+    if (isBulkImport.value) {
+      popBulkImportEntry();
+      const next = loadBulkImportEntry();
+      if (next) {
+        // apply next entry directly to the form so KeepAlive / same-route doesn't block
+        applyEntryToForm(next);
+      } else {
+        // Fine import, torna a bulk-import
+        router.replace({name: 'bulk-import'});
+      }
+    } else {
+      // Reimposta il form e torna alla pagina precedente SOLO se non è bulk import
+      resetFields();
+      router.back();
+    }
   } catch (error) {
     console.error('Error in saveTransaction:', error);
     showNotify({
@@ -962,8 +1119,19 @@ async function saveDefinition() {
       message: t('transaction.recurringExpenseAdded'),
     });
 
-    resetFields();
-    router.back();
+    if (isBulkImport.value) {
+      // In bulk mode: go to next entry without navigating back
+      popBulkImportEntry();
+      const next = loadBulkImportEntry();
+      if (next) {
+        applyEntryToForm(next);
+      } else {
+        router.replace({name: 'bulk-import'});
+      }
+    } else {
+      resetFields();
+      router.back();
+    }
   } catch (error) {
     console.error('Error in saveDefinition:', error);
     showNotify({
@@ -1020,8 +1188,18 @@ async function updateRecurringDefinition() {
       message: t('transaction.recurringExpenseUpdated'), // New i18n key
     });
 
-    resetFields();
-    router.back();
+    if (isBulkImport.value) {
+      popBulkImportEntry();
+      const next = loadBulkImportEntry();
+      if (next) {
+        applyEntryToForm(next);
+      } else {
+        router.replace({name: 'bulk-import'});
+      }
+    } else {
+      resetFields();
+      router.back();
+    }
   } catch (error) {
     console.error('Error in updateRecurringDefinition:', error);
     showNotify({
@@ -1030,6 +1208,19 @@ async function updateRecurringDefinition() {
     });
   } finally {
     loading.value = false;
+  }
+}
+
+// Discard the current bulk entry and advance to the next one (or exit to bulk-import)
+function discardCurrentBulkEntry() {
+  if (!isBulkImport.value) return;
+  popBulkImportEntry();
+  const next = loadBulkImportEntry();
+  showNotify({type: 'primary', message: t('bulkImport.discarded')});
+  if (next) {
+    applyEntryToForm(next);
+  } else {
+    router.replace({name: 'bulk-import'});
   }
 }
 
@@ -1094,8 +1285,14 @@ const calcTrace = ref<string>('');
 const amountField = ref<any>(null);
 const amountWrapper = ref<HTMLElement | null>(null);
 
-function onAmountFocus() {
-  showCalculator.value = true;
+function toggleCalculator() {
+  // Mark that a calculator-related button was pressed so blur-handler doesn't immediately close it
+  isCalculatorButtonPressed.value = true;
+  showCalculator.value = !showCalculator.value;
+  // Keep focus on the amount input after toggling
+  nextTick(() => {
+    amountField.value?.focus?.();
+  });
 }
 function onAmountBlur() {
   setTimeout(() => {
@@ -1246,6 +1443,15 @@ function onCalcEqual() {
     calcOperator.value = null;
     calcTrace.value = '';
     showCalculator.value = false;
+  } else {
+    // If there's no pending operation, treat '=' as confirm current input
+    // Normalize the amount (this updates transactionData.amount)
+    normalizeAmount();
+    // Clear any calculator state and close
+    calcFirstValue.value = null;
+    calcOperator.value = null;
+    calcTrace.value = '';
+    showCalculator.value = false;
   }
 
   nextTick(() => {
@@ -1347,5 +1553,18 @@ function handleClickOutsideCalc(e: MouseEvent) {
 .calculator-keys .van-button {
   flex: 1;
   height: 48px;
+}
+
+.calc-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  color: var(--van-text-color-2);
+}
+.calc-toggle-icon .i-carbon\\:calculator {
+  font-size: 20px;
 }
 </style>

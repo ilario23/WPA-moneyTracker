@@ -25,7 +25,8 @@
     "recurringExpenses": "Recurring Expenses",
     "editRecurringExpense": "Edit Recurring Expense",
     "more": "More",
-    "financialCharts": "Financial Charts"
+    "financialCharts": "Financial Charts",
+    "bulkImport": "Bulk Import"
   },
   "morePage": {
     "groupTransactionsTitle": "Transactions & Planning",
@@ -121,7 +122,8 @@
     "success": "Login successful",
     "error": "Login failed",
     "newUserCreated": "Welcome! Your account has been created.",
-    "welcome": "Welcome"
+    "welcome": "Welcome",
+    "email": "Email"
   },
   "forgot-password": {
     "email": "Email",
@@ -288,5 +290,22 @@
     "showOnlyActive": "Show only active categories",
     "categoriesTree": "Category's tree",
     "editConfirm": "You are goin to edit this category:"
+  },
+  "bulkImport": {
+    "title": "Bulk Import",
+    "selectCsv": "Select CSV file",
+    "reading": "Reading CSV...",
+    "fileLoaded": "File parsed successfully",
+    "progress": "Importing {current} / {total}",
+    "invalidCSV": "Invalid CSV file",
+    "missingColumns": "Missing required columns",
+    "entriesToImport": "Entries to import",
+    "discard": "Discard",
+    "discarded": "Current entry discarded",
+    "currencyWarning": "CSV amounts are assumed to be in EUR. Verify currency before importing.",
+    "addAll": "Add all",
+    "noEntries": "No entries to import",
+    "discardedRows": "Discarded Rows",
+    "revolutNote": "You should upload Revolut export file in csv or xslx format"
   }
 }

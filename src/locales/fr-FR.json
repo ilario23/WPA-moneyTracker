@@ -25,7 +25,8 @@
     "recurringExpenses": "Dépenses Récurrentes",
     "editRecurringExpense": "Modifier une Dépense Récurrente",
     "more": "Plus",
-    "financialCharts": "Graphiques Financiers"
+    "financialCharts": "Graphiques Financiers",
+    "bulkImport": "Importation en masse"
   },
   "morePage": {
     "groupTransactionsTitle": "Transactions et Planification",
@@ -121,7 +122,8 @@
     "success": "Connexion réussie",
     "error": "Échec de la connexion",
     "newUserCreated": "Bienvenue ! Votre compte a été créé.",
-    "welcome": "Bienvenue"
+    "welcome": "Bienvenue",
+    "email": "Email"
   },
   "forgot-password": {
     "email": "Email",
@@ -288,5 +290,22 @@
     "showOnlyActive": "Afficher uniquement les catégories actives",
     "categoriesTree": "Arbre des catégories",
     "editConfirm": "Vous allez modifier cette catégorie :"
+  },
+  "bulkImport": {
+    "title": "Importation en masse",
+    "selectCsv": "Sélectionner un fichier CSV",
+    "reading": "Lecture du CSV...",
+    "fileLoaded": "Fichier traité avec succès",
+    "progress": "Importation {current} / {total}",
+    "invalidCSV": "Fichier CSV invalide",
+    "missingColumns": "Colonnes requises manquantes",
+    "entriesToImport": "Entrées à importer",
+    "discard": "Ignorer",
+    "discarded": "Entrée courante ignorée",
+    "currencyWarning": "Les montants CSV sont supposés être en EUR. Vérifiez la devise avant d'importer.",
+    "addAll": "Tout ajouter",
+    "noEntries": "Aucune entrée à importer",
+    "discardedRows": "Lignes abandonnées",
+    "revolutNote": "Vous devez télécharger le fichier d'exportation Revolut au format csv ou xslx"
   }
 }
