@@ -1,3 +1,112 @@
+<template>
+  <div>
+    <van-divider>{{ t('bulkImport.title') }}</van-divider>
+
+    <van-uploader
+      accept=".csv"
+      :max-count="1"
+      :show-upload-list="false"
+      :upload-text="csvFile ? csvFile.name : t('bulkImport.selectCsv')"
+      @after-read="onAfterRead"
+      @change="onUploaderChange"
+    />
+    <!-- Debug fallback: native input to verify parsing works outside van-uploader -->
+    <div style="margin-top: 12px">
+      <label style="font-size: 0.9rem; color: var(--van-text-color-2)"
+        >Debug:
+      </label>
+      <input type="file" accept=".csv" @change="onPlainInputChange" />
+    </div>
+    <div v-if="missingColumns.length > 0" class="error">
+      <p>
+        {{ t('bulkImport.missingColumns') }}:
+        <span style="color: red">{{ missingColumns.join(', ') }}</span>
+      </p>
+    </div>
+    <div v-if="importEntries.length > 0">
+      <van-divider>{{ t('bulkImport.entriesToImport') }}</van-divider>
+      <div class="flex flex-col gap-12px">
+        <van-card
+          v-for="(entry, idx) in importEntries"
+          :key="idx"
+          class="transaction-card"
+          :class="{
+            'non-euro':
+              entry.currency && entry.currency.toUpperCase() !== 'EUR',
+          }"
+          :title="entry.description || '—'"
+        >
+          <template #desc>
+            <div class="desc-row">
+              <div class="date">{{ entry.startedDate }}</div>
+              <div class="currency">
+                <van-icon
+                  v-if="
+                    entry.currency && entry.currency.toUpperCase() !== 'EUR'
+                  "
+                  size="16"
+                  class="warn-icon"
+                >
+                  <div class="i-carbon:warning-alt" />
+                </van-icon>
+                <small>{{ (entry.currency || '').toUpperCase() }}</small>
+              </div>
+            </div>
+          </template>
+
+          <template #price>
+            <div class="amount">
+              {{ entry.amountToImport }}
+              {{
+                entry.currency && entry.currency.toUpperCase() === 'EUR'
+                  ? '€'
+                  : ''
+              }}
+            </div>
+          </template>
+
+          <template #footer>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                align-items: center;
+              "
+            >
+              <van-button
+                icon="delete-o"
+                size="small"
+                type="danger"
+                plain
+                round
+                @click.stop="discardEntry(idx)"
+                :aria-label="t('bulkImport.discard')"
+              />
+            </div>
+          </template>
+        </van-card>
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px">
+        <van-button
+          type="primary"
+          size="large"
+          :disabled="importEntries.length === 0"
+          @click="addAllEntries"
+        >
+          {{ t('bulkImport.addAll') }}
+        </van-button>
+      </div>
+      <div
+        v-if="importEntries.length === 0"
+        style="margin-top: 2em; color: var(--van-text-color-2)"
+      >
+        {{ t('bulkImport.noEntries') }}
+      </div>
+    </div>
+  </div>
+</template>
+
 <script setup lang="ts">
 import {ref} from 'vue';
 import {useI18n} from 'vue-i18n';
@@ -18,11 +127,38 @@ const requiredColumns = [
 ];
 const importEntries = ref<any[]>([]);
 
-function handleFileChange(e: Event) {
+function onAfterRead(fileOrObj: any) {
+  // van-uploader passes either an object { file } or the File directly depending on props
+  console.log('[bulk-import] onAfterRead payload:', fileOrObj);
+  const f = fileOrObj && fileOrObj.file ? fileOrObj.file : fileOrObj;
+  if (f && f instanceof File) {
+    csvFile.value = f;
+    showNotify({type: 'primary', message: t('bulkImport.reading')});
+    parseCSVFile(f);
+  } else if (
+    fileOrObj &&
+    fileOrObj.content &&
+    typeof fileOrObj.content === 'string'
+  ) {
+    console.log('[bulk-import] onAfterRead content string provided');
+    // in case uploader returns content directly
+    parseCSVText(fileOrObj.content);
+  }
+}
+
+function onUploaderChange(payload: any) {
+  // generic change event from van-uploader — log for debugging
+  console.log('[bulk-import] uploader change event:', payload);
+}
+
+function onPlainInputChange(e: Event) {
+  console.log('[bulk-import] plain input change', e);
   const files = (e.target as HTMLInputElement).files;
   if (files && files.length > 0) {
-    csvFile.value = files[0];
-    parseCSVFile(csvFile.value);
+    const f = files[0];
+    csvFile.value = f;
+    showNotify({type: 'primary', message: t('bulkImport.reading')});
+    parseCSVFile(f);
   }
 }
 
@@ -31,6 +167,10 @@ function parseCSVFile(file: File) {
   reader.onload = (event) => {
     const text = event.target?.result as string;
     parseCSVText(text);
+  };
+  reader.onerror = (err) => {
+    console.error('[bulk-import] FileReader error', err);
+    showNotify({type: 'danger', message: t('bulkImport.invalidCSV')});
   };
   reader.readAsText(file);
 }
@@ -124,6 +264,10 @@ function parseCSVText(text: string) {
       message: t('bulkImport.currencyWarning'),
     });
   }
+  // Notifica avvenuto parsing file
+  if (importEntries.value.length > 0) {
+    showNotify({type: 'success', message: t('bulkImport.fileLoaded')});
+  }
 }
 
 function discardEntry(idx: number) {
@@ -142,93 +286,32 @@ function addAllEntries() {
 }
 </script>
 
-<template>
-  <div>
-    <h2>{{ t('bulkImport.title') }}</h2>
-    <input type="file" accept=".csv" @change="handleFileChange" />
-    <div v-if="missingColumns.length > 0" class="error">
-      <p>
-        {{ t('bulkImport.missingColumns') }}:
-        <span style="color: red">{{ missingColumns.join(', ') }}</span>
-      </p>
-    </div>
-    <div v-if="importEntries.length > 0">
-      <h3>{{ t('bulkImport.entriesToImport') || 'Spese da importare' }}</h3>
-      <div class="flex flex-col gap-12px">
-        <van-card
-          v-for="(entry, idx) in importEntries"
-          :key="idx"
-          :price="entry.amountToImport"
-          :desc="entry.description"
-          currency="€"
-          class="transaction-card"
-        >
-          <template #title>
-            <div class="flex items-center justify-between w-full">
-              <span class="font-bold">{{ entry.description || '—' }}</span>
-              <van-tag plain>{{ entry.startedDate }}</van-tag>
-            </div>
-          </template>
-          <template #thumb>
-            <div
-              class="category-indicator"
-              style="
-                width: 4px;
-                height: 36px;
-                background: #eee;
-                border-radius: 2px;
-                margin-right: 8px;
-                display: inline-block;
-              "
-            ></div>
-            <div
-              class="category-icon ml-8px"
-              style="color: #ccc; font-size: 36px; display: inline-block"
-            >
-              <van-icon name="question-o" />
-            </div>
-          </template>
-          <template #right>
-            <van-button
-              icon="delete-o"
-              size="small"
-              type="danger"
-              plain
-              round
-              style="margin-left: 8px"
-              @click.stop="discardEntry(idx)"
-              :aria-label="t('bulkImport.discard')"
-            />
-          </template>
-        </van-card>
-      </div>
-      <div style="display: flex; justify-content: flex-end; margin-top: 24px">
-        <van-button
-          type="primary"
-          size="large"
-          :disabled="importEntries.length === 0"
-          @click="addAllEntries"
-        >
-          {{ t('bulkImport.addAll') }}
-        </van-button>
-      </div>
-      <div
-        v-if="importEntries.length === 0"
-        style="margin-top: 2em; color: var(--van-text-color-2)"
-      >
-        {{ t('bulkImport.noEntries') }}
-      </div>
-    </div>
-  </div>
-</template>
-
 <style scoped>
 .error {
   color: var(--van-danger-color);
   margin: 1em 0;
 }
-.import-entry {
-  /* Vant cell already styled, but you can add custom tweaks here if needed */
+.transaction-card {
+  margin-bottom: 8px;
+}
+.transaction-card.non-euro {
+  border: 1px solid var(--van-danger-color);
+  box-shadow: 0 6px 18px rgba(255, 0, 0, 0.08);
+}
+.desc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.date {
+  color: var(--van-text-color-2);
+}
+.warn-icon {
+  color: var(--van-danger-color);
+  margin-right: 6px;
+}
+.amount {
+  font-weight: 600;
 }
 </style>
 
