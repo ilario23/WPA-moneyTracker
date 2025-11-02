@@ -1,35 +1,38 @@
 <template>
   <div>
-    <van-divider>{{ t('bulkImport.title') }}</van-divider>
+    <div class="flex justify-center items-center gap-3 mb-4">
+      <van-button icon="plus" type="primary" @click="triggerFileInput">
+        {{ t('bulkImport.selectCsv') }}
+      </van-button>
+      <!-- Nome file caricato -->
+      <span v-if="csvFileName" class="file-name">{{ csvFileName }}</span>
 
-    <van-uploader
-      accept=".csv"
-      :max-count="1"
-      :show-upload-list="false"
-      :upload-text="csvFile ? csvFile.name : t('bulkImport.selectCsv')"
-      @after-read="onAfterRead"
-      @change="onUploaderChange"
-    />
-    <!-- Debug fallback: native input to verify parsing works outside van-uploader -->
-    <div style="margin-top: 12px">
-      <label style="font-size: 0.9rem; color: var(--van-text-color-2)"
-        >Debug:
-      </label>
-      <input type="file" accept=".csv" @change="onPlainInputChange" />
+      <!-- Input file nascosto -->
+      <input
+        ref="fileInput"
+        type="file"
+        accept=".csv"
+        style="display: none"
+        @change="onPlainInputChange"
+      />
     </div>
+
+    <!-- Messaggio di errore per colonne mancanti -->
     <div v-if="missingColumns.length > 0" class="error">
       <p>
         {{ t('bulkImport.missingColumns') }}:
         <span style="color: red">{{ missingColumns.join(', ') }}</span>
       </p>
     </div>
+
+    <!-- Lista delle entry importabili -->
     <div v-if="importEntries.length > 0">
       <van-divider>{{ t('bulkImport.entriesToImport') }}</van-divider>
       <div class="flex flex-col gap-12px">
         <van-card
           v-for="(entry, idx) in importEntries"
           :key="idx"
-          class="transaction-card"
+          class="transaction-card shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
           :class="{
             'non-euro':
               entry.currency && entry.currency.toUpperCase() !== 'EUR',
@@ -70,7 +73,6 @@
               style="
                 display: flex;
                 justify-content: flex-end;
-                gap: 8px;
                 align-items: center;
               "
             >
@@ -87,6 +89,7 @@
           </template>
         </van-card>
       </div>
+
       <div style="display: flex; justify-content: flex-end; margin-top: 24px">
         <van-button
           type="primary"
@@ -96,12 +99,6 @@
         >
           {{ t('bulkImport.addAll') }}
         </van-button>
-      </div>
-      <div
-        v-if="importEntries.length === 0"
-        style="margin-top: 2em; color: var(--van-text-color-2)"
-      >
-        {{ t('bulkImport.noEntries') }}
       </div>
     </div>
   </div>
@@ -114,49 +111,33 @@ import {showNotify} from 'vant';
 
 const {t} = useI18n();
 
+const fileInput = ref<HTMLInputElement | null>(null);
 const csvFile = ref<File | null>(null);
+const csvFileName = ref<string>('');
 const csvRows = ref<any[]>([]);
 const missingColumns = ref<string[]>([]);
-const requiredColumns = [
-  'Started Date',
-  'Description',
-  'Amount',
-  'Fee',
-  'Currency',
-  'State',
-];
 const importEntries = ref<any[]>([]);
 
-function onAfterRead(fileOrObj: any) {
-  // van-uploader passes either an object { file } or the File directly depending on props
-  console.log('[bulk-import] onAfterRead payload:', fileOrObj);
-  const f = fileOrObj && fileOrObj.file ? fileOrObj.file : fileOrObj;
-  if (f && f instanceof File) {
-    csvFile.value = f;
-    showNotify({type: 'primary', message: t('bulkImport.reading')});
-    parseCSVFile(f);
-  } else if (
-    fileOrObj &&
-    fileOrObj.content &&
-    typeof fileOrObj.content === 'string'
-  ) {
-    console.log('[bulk-import] onAfterRead content string provided');
-    // in case uploader returns content directly
-    parseCSVText(fileOrObj.content);
-  }
-}
+// --- 🔹 colonne supportate multi-lingua ---
+const supportedColumns: Record<string, string[]> = {
+  startedDate: ['Started Date', 'Data Inizio', 'Data'],
+  description: ['Description', 'Descrizione'],
+  amount: ['Amount', 'Importo'],
+  fee: ['Fee', 'Commissione'],
+  currency: ['Currency', 'Valuta'],
+  state: ['State', 'Stato'],
+};
 
-function onUploaderChange(payload: any) {
-  // generic change event from van-uploader — log for debugging
-  console.log('[bulk-import] uploader change event:', payload);
+function triggerFileInput() {
+  fileInput.value?.click();
 }
 
 function onPlainInputChange(e: Event) {
-  console.log('[bulk-import] plain input change', e);
   const files = (e.target as HTMLInputElement).files;
   if (files && files.length > 0) {
     const f = files[0];
     csvFile.value = f;
+    csvFileName.value = f.name;
     showNotify({type: 'primary', message: t('bulkImport.reading')});
     parseCSVFile(f);
   }
@@ -182,8 +163,21 @@ function parseCSVText(text: string) {
     return;
   }
   const headers = lines[0].split(',').map((h) => h.trim());
-  missingColumns.value = requiredColumns.filter(
-    (col) => !headers.includes(col)
+
+  // --- mappa colonna CSV -> campo interno ---
+  const headerMap: Record<string, string> = {};
+  headers.forEach((h) => {
+    for (const key in supportedColumns) {
+      if (supportedColumns[key].includes(h)) {
+        headerMap[key] = h;
+        break;
+      }
+    }
+  });
+
+  // --- colonne mancanti ---
+  missingColumns.value = Object.keys(supportedColumns).filter(
+    (key) => !headerMap[key]
   );
   if (missingColumns.value.length > 0) {
     showNotify({
@@ -191,10 +185,10 @@ function parseCSVText(text: string) {
       message:
         t('bulkImport.missingColumns') + ': ' + missingColumns.value.join(', '),
     });
-    csvRows.value = [];
     importEntries.value = [];
     return;
   }
+
   const rows = lines.slice(1).map((line) => {
     const values = line.split(',');
     const row: Record<string, string> = {};
@@ -204,12 +198,10 @@ function parseCSVText(text: string) {
     return row;
   });
   csvRows.value = rows;
-  // helper: normalize date string by stripping time and converting common formats to YYYY-MM-DD
+
   function normalizeCsvDate(input: string) {
     if (!input) return '';
-    // remove time portion (split on space or T)
     const datePart = input.split(' ')[0].split('T')[0];
-    // If uses slashes, assume DD/MM/YYYY -> convert to YYYY-MM-DD
     if (datePart.includes('/')) {
       const parts = datePart.split('/');
       if (parts.length === 3) {
@@ -220,13 +212,10 @@ function parseCSVText(text: string) {
         )}`;
       }
     }
-    // If uses dashes, try to detect YYYY-MM-DD or DD-MM-YYYY
     if (datePart.includes('-')) {
       const parts = datePart.split('-');
       if (parts.length === 3) {
-        // if first part has length 4, assume YYYY-MM-DD
         if (parts[0].length === 4) return datePart;
-        // otherwise assume DD-MM-YYYY
         const [d, m, y] = parts;
         return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(
           2,
@@ -234,37 +223,60 @@ function parseCSVText(text: string) {
         )}`;
       }
     }
-    // fallback: return original datePart
     return datePart;
   }
 
-  importEntries.value = rows
-    .filter((row) => row['State'] === 'COMPLETED')
-    .map((row) => ({
-      startedDate: normalizeCsvDate(row['Started Date']),
-      description: row['Description'],
-      amount: row['Amount'],
-      fee: row['Fee'],
-      currency: row['Currency'],
-      state: row['State'],
-      amountToImport: (
-        parseFloat(row['Amount'] || '0') + parseFloat(row['Fee'] || '0')
-      ).toFixed(2),
-    }));
+  // --- FILTRO RIGHE VALIDE ---
+  const validEntries: any[] = [];
+  const discardedEntries: any[] = [];
 
-  // Notifica se almeno una entry ha currency diversa da EUR
+  rows.forEach((row, i) => {
+    const startedDate = row[headerMap.startedDate]?.trim();
+    const description = row[headerMap.description]?.trim();
+    const amountStr = row[headerMap.amount]?.trim();
+    const feeStr = row[headerMap.fee]?.trim() || '0';
+    const currency = row[headerMap.currency]?.trim();
+    const stateRaw = row[headerMap.state]?.trim().toUpperCase();
+
+    const amountNum = parseFloat(amountStr);
+    const feeNum = parseFloat(feeStr);
+
+    const isCompleted = stateRaw === 'COMPLETED' || stateRaw === 'COMPLETATO';
+
+    if (!startedDate || !description || isNaN(amountNum) || !isCompleted) {
+      discardedEntries.push({index: i + 2, row});
+      return;
+    }
+
+    validEntries.push({
+      startedDate: normalizeCsvDate(startedDate),
+      description,
+      amount: amountStr,
+      fee: feeStr,
+      currency,
+      state: stateRaw,
+      amountToImport: (amountNum + feeNum).toFixed(2),
+    });
+  });
+
+  importEntries.value = validEntries;
+
+  if (discardedEntries.length > 0) {
+    showNotify({
+      type: 'warning',
+      message: t('bulkImport.discardedRows', {count: discardedEntries.length}),
+    });
+    console.warn('[bulk-import] discarded rows:', discardedEntries);
+  }
+
   if (
-    importEntries.value.length > 0 &&
     importEntries.value.some(
       (e) => e.currency && e.currency.toUpperCase() !== 'EUR'
     )
   ) {
-    showNotify({
-      type: 'warning',
-      message: t('bulkImport.currencyWarning'),
-    });
+    showNotify({type: 'warning', message: t('bulkImport.currencyWarning')});
   }
-  // Notifica avvenuto parsing file
+
   if (importEntries.value.length > 0) {
     showNotify({type: 'success', message: t('bulkImport.fileLoaded')});
   }
@@ -276,7 +288,6 @@ function discardEntry(idx: number) {
 
 function addAllEntries() {
   if (!importEntries.value.length) return;
-  // Prepara una copia delle entry con amountToImport sempre positivo
   const entriesToImport = importEntries.value.map((entry) => ({
     ...entry,
     amountToImport: Math.abs(parseFloat(entry.amountToImport)).toFixed(2),
@@ -293,6 +304,7 @@ function addAllEntries() {
 }
 .transaction-card {
   margin-bottom: 8px;
+  border-radius: 12px;
 }
 .transaction-card.non-euro {
   border: 1px solid var(--van-danger-color);
@@ -312,6 +324,16 @@ function addAllEntries() {
 }
 .amount {
   font-weight: 600;
+}
+.file-name {
+  font-size: 0.9rem;
+  color: var(--van-text-color-2);
+
+  font-style: italic;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>
 
