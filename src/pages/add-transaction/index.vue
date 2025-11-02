@@ -162,13 +162,23 @@
             inputmode="decimal"
             :placeholder="t('transaction.amount')"
             @blur="onAmountBlur"
-            @focus="onAmountFocus"
             ref="amountField"
             @input="(e) => onAmountInput(e.target.value)"
             :label-align="showCalculator && calcTrace ? 'top' : 'left'"
           >
             <template #label v-if="showCalculator && calcTrace">
               <div class="calc-trace">{{ calcTrace }}</div>
+            </template>
+            <!-- Toggle button on the right to open/close calculator -->
+            <template #button>
+              <div
+                class="calc-toggle-icon"
+                role="button"
+                aria-label="Calculator"
+                @click="toggleCalculator"
+              >
+                <div class="i-carbon:Calculator" />
+              </div>
             </template>
           </van-field>
         </div>
@@ -1275,8 +1285,14 @@ const calcTrace = ref<string>('');
 const amountField = ref<any>(null);
 const amountWrapper = ref<HTMLElement | null>(null);
 
-function onAmountFocus() {
-  showCalculator.value = true;
+function toggleCalculator() {
+  // Mark that a calculator-related button was pressed so blur-handler doesn't immediately close it
+  isCalculatorButtonPressed.value = true;
+  showCalculator.value = !showCalculator.value;
+  // Keep focus on the amount input after toggling
+  nextTick(() => {
+    amountField.value?.focus?.();
+  });
 }
 function onAmountBlur() {
   setTimeout(() => {
@@ -1427,6 +1443,15 @@ function onCalcEqual() {
     calcOperator.value = null;
     calcTrace.value = '';
     showCalculator.value = false;
+  } else {
+    // If there's no pending operation, treat '=' as confirm current input
+    // Normalize the amount (this updates transactionData.amount)
+    normalizeAmount();
+    // Clear any calculator state and close
+    calcFirstValue.value = null;
+    calcOperator.value = null;
+    calcTrace.value = '';
+    showCalculator.value = false;
   }
 
   nextTick(() => {
@@ -1528,5 +1553,18 @@ function handleClickOutsideCalc(e: MouseEvent) {
 .calculator-keys .van-button {
   flex: 1;
   height: 48px;
+}
+
+.calc-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  color: var(--van-text-color-2);
+}
+.calc-toggle-icon .i-carbon\\:calculator {
+  font-size: 20px;
 }
 </style>
