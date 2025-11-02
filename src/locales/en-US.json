@@ -305,6 +305,7 @@
     "currencyWarning": "CSV amounts are assumed to be in EUR. Verify currency before importing.",
     "addAll": "Add all",
     "noEntries": "No entries to import",
-    "discardedRows": "Discarded Rows"
+    "discardedRows": "Discarded Rows",
+    "revolutNote": "You should upload Revolut export file in csv or xslx format"
   }
 }

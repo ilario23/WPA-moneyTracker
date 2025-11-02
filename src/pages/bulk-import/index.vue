@@ -1,10 +1,21 @@
 <template>
   <div>
+    <!-- Nota sul file -->
+    <div
+      v-if="!fileName"
+      class="mb-2 text-gray-500 van-hairline--bottom p-2 rounded-md items-center justify-center flex"
+    >
+      {{ t('bulkImport.revolutNote') }}
+    </div>
+
+    <!-- Pulsante upload + nome file -->
     <div class="flex justify-center items-center gap-3 mb-4">
       <van-button icon="plus" type="primary" @click="triggerFileInput">
         {{ t('bulkImport.selectCsv') }}
       </van-button>
-      <span v-if="fileName" class="file-name">{{ fileName }}</span>
+      <span v-if="fileName" class="file-name text-gray-700 font-medium">{{
+        fileName
+      }}</span>
 
       <input
         ref="fileInput"
@@ -15,6 +26,7 @@
       />
     </div>
 
+    <!-- Messaggio errori colonne mancanti -->
     <div v-if="missingColumns.length > 0" class="error">
       <p>
         {{ t('bulkImport.missingColumns') }}:
@@ -22,6 +34,7 @@
       </p>
     </div>
 
+    <!-- Lista delle entry importabili -->
     <div v-if="importEntries.length > 0">
       <van-divider>{{ t('bulkImport.entriesToImport') }}</van-divider>
       <div class="flex flex-col gap-12px">

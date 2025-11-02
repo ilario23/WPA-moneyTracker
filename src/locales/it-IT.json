@@ -305,6 +305,7 @@
     "currencyWarning": "Gli importi nel CSV sono considerati in EUR. Verifica la valuta prima di importare.",
     "addAll": "Aggiungi tutto",
     "noEntries": "Nessuna voce da importare",
-    "discardedRows": "Righe scartate"
+    "discardedRows": "Righe scartate",
+    "revolutNote": "Dovresti caricare il file di esportazione Revolut in formato CSV o XSLX"
   }
 }
