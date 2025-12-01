@@ -26,7 +26,24 @@
     "editRecurringExpense": "Edit Recurring Expense",
     "more": "More",
     "financialCharts": "Financial Charts",
-    "bulkImport": "Bulk Import"
+    "bulkImport": "Bulk Import",
+    "exportData": "Export Data"
+  },
+  "export": {
+    "title": "Export Data",
+    "description": "Download all your data (categories, transactions, recurring expenses) in a JSON file to migrate to the new app.",
+    "categories": "Categories",
+    "transactions": "Transactions",
+    "recurringExpenses": "Recurring Expenses",
+    "yearsIncluded": "Years Included",
+    "notice": "This export includes all your data. You can import this file into the new React app.",
+    "downloadButton": "Download JSON Export",
+    "exporting": "Exporting...",
+    "success": "Export Successful",
+    "successDesc": "Your data has been exported. You can now import this file in the new app.",
+    "error": "Export Failed",
+    "loadError": "Failed to load statistics",
+    "notLoggedIn": "You must be logged in to export data"
   },
   "morePage": {
     "groupTransactionsTitle": "Transactions & Planning",

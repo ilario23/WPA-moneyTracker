@@ -26,7 +26,24 @@
     "editRecurringExpense": "Modifica Spesa Ricorrente",
     "more": "Altro",
     "financialCharts": "Grafici Finanziari",
-    "bulkImport": "Importazione in blocco"
+    "bulkImport": "Importazione in blocco",
+    "exportData": "Esporta Dati"
+  },
+  "export": {
+    "title": "Esporta Dati",
+    "description": "Scarica tutti i tuoi dati (categorie, transazioni, spese ricorrenti) in un file JSON per migrare alla nuova app.",
+    "categories": "Categorie",
+    "transactions": "Transazioni",
+    "recurringExpenses": "Spese Ricorrenti",
+    "yearsIncluded": "Anni Inclusi",
+    "notice": "Questa esportazione include tutti i tuoi dati. Puoi importare questo file nella nuova app React.",
+    "downloadButton": "Scarica Export JSON",
+    "exporting": "Esportazione in corso...",
+    "success": "Esportazione Riuscita",
+    "successDesc": "I tuoi dati sono stati esportati. Ora puoi importare questo file nella nuova app.",
+    "error": "Esportazione Fallita",
+    "loadError": "Impossibile caricare le statistiche",
+    "notLoggedIn": "Devi aver effettuato l'accesso per esportare i dati"
   },
   "morePage": {
     "groupTransactionsTitle": "Transazioni e Pianificazione",

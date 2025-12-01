@@ -72,6 +72,14 @@ const {t} = useI18n();
           <div class="i-carbon:Tools mt-4 mr-5"></div>
         </template>
       </VanCell>
+      <VanCell :title="t('menus.exportData')" to="/export" is-link>
+        <template #icon>
+          <div class="i-carbon:Download mt-4 mr-5"></div>
+        </template>
+        <template #value>
+          <VanTag type="warning" plain>Experimental</VanTag>
+        </template>
+      </VanCell>
     </VanCellGroup>
   </div>
 </template>
