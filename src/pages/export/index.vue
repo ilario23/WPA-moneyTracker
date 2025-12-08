@@ -74,9 +74,8 @@ import {AUTH} from '@/config/firebase';
 import {UserCategories} from '@/api/database/modules/subcollections/user.categories';
 import {UserTransactions} from '@/api/database/modules/subcollections/user.transactions';
 import {UserRecurringExpenses} from '@/api/database/modules/subcollections/user.recurringExpenses';
-import type {Category, CategoryWithType} from '@/types/category';
+import type {CategoryWithType} from '@/types/category';
 import type {Transaction} from '@/types/transaction';
-import type {RecurringExpenseDefinition} from '@/types/recurringExpense';
 
 const {t} = useI18n();
 
